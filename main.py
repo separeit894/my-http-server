@@ -19,6 +19,7 @@ from core import (
 )
 
 import os
+import sys
 import time
 import json
 import ast
@@ -30,16 +31,25 @@ app = Flask(__name__)
 HOST="0.0.0.0"
 PORT="5000"
 
+abspath = os.path.abspath(".")
+
 # Dirs
-UPLOADS_DIR = "uploads"
-ZIP_ARCHIVE_DIR = "zip_archive"
+if getattr(sys, 'frozen', False):
+    UPLOADS_DIR = os.path.join(abspath, "uploads")
+    ZIP_ARCHIVE_DIR = os.path.join(abspath, "zip_archive")
+else:
+    UPLOADS_DIR = "uploads"
+    ZIP_ARCHIVE_DIR = "zip_archive"
 
 # Files
 ZIP_FILENAME = "files.zip"
 
 
 # FULL PATH 
-FULL_PATH_ZIPFILE = os.path.join(ZIP_ARCHIVE_DIR, ZIP_FILENAME)
+if getattr(sys, 'frozen', False):
+    FULL_PATH_ZIPFILE = os.path.join(abspath, ZIP_ARCHIVE_DIR, ZIP_FILENAME)
+else:
+    FULL_PATH_ZIPFILE = os.path.join(ZIP_ARCHIVE_DIR, ZIP_FILENAME)
 
 # if create zip, return file to download
 start_create_zip = False
@@ -49,7 +59,7 @@ created_zip = False
 os.makedirs(ZIP_ARCHIVE_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 
-VERSION = "0.1.8"
+VERSION = "0.1.9"
 
 DATA_CONFIG = read_config_json()
 
