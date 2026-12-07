@@ -7,7 +7,8 @@ from flask import (
     url_for, 
     abort, 
     after_this_request,
-    jsonify
+    jsonify,
+    Response
 )
 
 from zipfile import ZipFile
@@ -23,6 +24,7 @@ import sys
 import time
 import json
 import ast
+import threading
 
 
 app = Flask(__name__)
@@ -59,7 +61,7 @@ created_zip = False
 os.makedirs(ZIP_ARCHIVE_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 
-VERSION = "0.1.9"
+VERSION = "0.2.0"
 
 DATA_CONFIG = read_config_json()
 
@@ -68,8 +70,6 @@ DATA_CONFIG = read_config_json()
 def index():
     global files_dir
     files_dir = os.listdir(UPLOADS_DIR)
-    if os.path.exists(FULL_PATH_ZIPFILE):
-        os.remove(FULL_PATH_ZIPFILE)
 
     return render_template("index.html", files_dir=files_dir, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
 
@@ -119,10 +119,6 @@ def create_zip_archive():
     if request.method == "POST":    
         result = request.get_json()
 
-        if os.path.exists(FULL_PATH_ZIPFILE):
-            print(f"[ DELETE ] File exists: {FULL_PATH_ZIPFILE}... Delete file")
-            os.remove(FULL_PATH_ZIPFILE)
-
         start_create_zip = True
         print(f"[ START CREATE ZIP ] : {start_create_zip}")
         created_zip = False
@@ -136,9 +132,8 @@ def create_zip_archive():
                 else:
                     print(f"File not founded : {src_path}")
 
-            myzip.close()
-            created_zip = True
-            print(f"[ CREATE ZIP FILE ] : created_zip : {created_zip}")
+        created_zip = True
+        print(f"[ CREATE ZIP FILE ] : created_zip : {created_zip}")
 
         return send_file(FULL_PATH_ZIPFILE, as_attachment=True, download_name=ZIP_FILENAME)
     else:
@@ -149,13 +144,6 @@ def create_zip_archive():
 def get_zip_archive():
     global start_create_zip
 
-    @after_this_request
-    def delete_zip_file(response):
-        if os.path.exists(FULL_PATH_ZIPFILE):
-            print(f"[ DELETE ZIPFILE IF EXISTS ] : {FULL_PATH_ZIPFILE}")
-            os.remove(FULL_PATH_ZIPFILE)
-
-        return response
     
     print(f"NOW : {start_create_zip}")
     if start_create_zip:
@@ -164,10 +152,22 @@ def get_zip_archive():
             print(f"[ VARIABLE CREATED_ZIP ] : {created_zip}")
             if created_zip:
                 break
+        
+        def generate():
+            try:
+                with open(FULL_PATH_ZIPFILE, 'rb') as file:
+                    while True:
+                        chunk = file.read(4096)
+                        if not chunk:
+                            break
+                        yield chunk
+            finally:
+                if os.path.exists(FULL_PATH_ZIPFILE):
+                    os.remove(FULL_PATH_ZIPFILE)
 
         start_create_zip = False
 
-        return send_file(FULL_PATH_ZIPFILE, as_attachment=False, download_name=ZIP_FILENAME)
+        return Response(generate(), mimetype='application/octet-stream',  headers={'Content-Disposition': f'attachment; filename="{ZIP_FILENAME}"'})
     else:
         return redirect("/")
 
