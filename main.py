@@ -24,14 +24,57 @@ import sys
 import time
 import json
 import ast
-import threading
+import argparse 
 
+parser = argparse.ArgumentParser(
+    description='Local HTTP server, file upload server'
+)
+
+###
+
+parser.add_argument(
+    '-v',
+    '--version',
+    action='store_true',
+    help='show version program'
+)
+
+parser.add_argument(
+    '--host',
+    type=str,
+    help="Set other host for run program"
+)
+
+parser.add_argument(
+    '--port',
+    type=str,
+    help="Set other port for run program"
+)
+
+###
 
 app = Flask(__name__)
+
+VERSION = "0.2.1"
 
 # Settings
 HOST="0.0.0.0"
 PORT="5000"
+
+###
+
+args = parser.parse_args()
+
+if args.version:
+    print(f'Version My HTTP Server: {VERSION}')
+    sys.exit(0)
+
+if args.host:
+    HOST = args.host if args.host else '0.0.0.0'
+
+if args.port:
+    PORT = args.port if args.port else '5000'
+###
 
 abspath = os.path.abspath(".")
 
@@ -61,7 +104,6 @@ created_zip = False
 os.makedirs(ZIP_ARCHIVE_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 
-VERSION = "0.2.0"
 
 DATA_CONFIG = read_config_json()
 
