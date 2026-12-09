@@ -55,7 +55,7 @@ parser.add_argument(
 
 app = Flask(__name__)
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 
 # Settings
 HOST="0.0.0.0"
@@ -113,7 +113,10 @@ def index():
     global files_dir
     files_dir = os.listdir(UPLOADS_DIR)
 
-    return render_template("index.html", files_dir=files_dir, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+    if request.remote_addr == '127.0.0.1':
+        return render_template("index.html", files_dir=files_dir, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+    else:
+        return render_template("index_guests.html", files_dir=files_dir, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
 
 
 @app.route("/upload", methods=["POST", "GET"])
