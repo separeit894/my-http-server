@@ -24,6 +24,7 @@
 <form class="forms" action="/create-zip-archive" method="post">
     <button id="IdCreateZipArchive" type="button" class="buttonsFromForms" onclick="get_zip_archive()"><a id="link_download_zip">Получить файлы (ZIP)</a></button>
 </form>
+{% if not guests %}
 <form class="forms">
     <button id="IdSecurityFile" type="button" class="buttonsFromForms" title="Убирает возможность удалить файл" onclick="securityFile()">Защита файла</button>
 </form>
@@ -31,4 +32,5 @@
     <button id="IdDeleteSecurityFile" type="button" class="buttonsFromForms" title="Возвращает возможность удалить файл" onclick="deleteSecurityFile()">Убрать защиту файла</button>
 </form><br>
 <button type="button" class="buttonsFromForms" onclick="location.href='/config'">Config.json</button>
+{% endif %}
 {% endblock body %}

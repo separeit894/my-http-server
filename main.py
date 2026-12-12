@@ -108,15 +108,21 @@ os.makedirs(UPLOADS_DIR, exist_ok=True)
 DATA_CONFIG = read_config_json()
 
 
+def get_remote_addr():
+    if request.remote_addr == "127.0.0.1":
+        return True
+    else:
+        return False
+
 @app.route("/")
 def index():
     global files_dir
     files_dir = os.listdir(UPLOADS_DIR)
 
-    if request.remote_addr == '127.0.0.1':
-        return render_template("index.html", files_dir=files_dir, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+    if get_remote_addr():
+        return render_template("index.html", files_dir=files_dir, guests=False, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
     else:
-        return render_template("index_guests.html", files_dir=files_dir, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+        return render_template("index.html", files_dir=files_dir, guests=True, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
 
 
 @app.route("/upload", methods=["POST", "GET"])
@@ -255,7 +261,10 @@ def delete_security_file():
 
 @app.route("/config")
 def edit_config():
-    return render_template("edit_config.html", data=DATA_CONFIG)
+    if get_remote_addr():
+        return render_template("edit_config.html", data=DATA_CONFIG)
+    else:
+        abort(404)
 
 @app.route("/save-config", methods=["POST"])
 def save_config():
