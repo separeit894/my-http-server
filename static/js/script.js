@@ -40,7 +40,6 @@ function check_checkbox() {
         window.location.href="/";
         return;
     }
-    // console.log("result: ", result);
     return result;
 
 }

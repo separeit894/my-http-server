@@ -55,7 +55,7 @@ parser.add_argument(
 
 app = Flask(__name__)
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 
 # Settings
 HOST="0.0.0.0"
@@ -225,39 +225,41 @@ def get_zip_archive():
 @app.route("/security-file", methods=["POST"])
 def security_file():
     if request.method == "POST":
-        result = request.get_json()
-        if create_config_json():
-            for item in result:
-                if item in DATA_CONFIG["Security"]:
-                    print(f"[ ITEM EXISTS IN LIST, THAT`S NOT APPEND IN LIST ] : {item}")
+        if get_remote_addr():
+            result = request.get_json()
+            if create_config_json():
+                for item in result:
+                    if item in DATA_CONFIG["Security"]:
+                        print(f"[ ITEM EXISTS IN LIST, THAT`S NOT APPEND IN LIST ] : {item}")
+                    else:
+                        print(f"[ ITEM APPEND IN LIST ] : {item}")
+                        DATA_CONFIG["Security"].append(item)
+
+                if DATA_CONFIG != read_config_json():
+                    write_data_to_config_json(DATA_CONFIG)
                 else:
-                    print(f"[ ITEM APPEND IN LIST ] : {item}")
-                    DATA_CONFIG["Security"].append(item)
+                    print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
 
-            if DATA_CONFIG != read_config_json():
-                write_data_to_config_json(DATA_CONFIG)
-            else:
-                print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
-
-        return redirect("/")
+        return redirect(url_for("index"))
 
 @app.route("/delete-security-file", methods=["POST"])
 def delete_security_file():
     if request.method == "POST":
-        result = request.get_json()
-        if create_config_json():
-            security_file = DATA_CONFIG["Security"]
-            for item in result:
-                if item in security_file:
-                    security_file.remove(item)
-                    print(f"[ REMOVE ITEM IN SECURITY FILE LIST : {item} ]")
-                        
-            if DATA_CONFIG != read_config_json():
-                write_data_to_config_json(DATA_CONFIG)
-            else:
-                print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
+        if get_remote_addr():
+            result = request.get_json()
+            if create_config_json():
+                security_file = DATA_CONFIG["Security"]
+                for item in result:
+                    if item in security_file:
+                        security_file.remove(item)
+                        print(f"[ REMOVE ITEM IN SECURITY FILE LIST : {item} ]")
+                            
+                if DATA_CONFIG != read_config_json():
+                    write_data_to_config_json(DATA_CONFIG)
+                else:
+                    print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
 
-            return redirect(url_for("index"))
+        return redirect(url_for("index"))
 
 @app.route("/config")
 def edit_config():
