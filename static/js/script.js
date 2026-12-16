@@ -1,5 +1,5 @@
 // if true, to append log alert
-const verbose = true;
+const verbose = false;
 var search_list_files;
 
 async function send_data(url, result) {

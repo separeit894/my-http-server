@@ -33,4 +33,11 @@
 </form><br>
 <button type="button" class="buttonsFromForms" onclick="location.href='/config'">Config.json</button>
 {% endif %}
+<p id="Name_Logs">Logs</p>
+<hr>
+{% if logs %}
+    {% for el in logs %}
+        <div class="logs">{{ el }}</div>
+    {% endfor %}
+{% endif %}
 {% endblock body %}

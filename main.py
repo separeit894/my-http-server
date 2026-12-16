@@ -10,6 +10,7 @@ from flask import (
     jsonify,
     Response
 )
+from datetime import datetime
 
 from zipfile import ZipFile
 from core import (
@@ -55,7 +56,7 @@ parser.add_argument(
 
 app = Flask(__name__)
 
-VERSION = "0.2.3"
+VERSION = "0.2.4"
 
 # Settings
 HOST="0.0.0.0"
@@ -86,6 +87,9 @@ else:
     UPLOADS_DIR = "uploads"
     ZIP_ARCHIVE_DIR = "zip_archive"
 
+# Logs
+Logs = []
+
 # Files
 ZIP_FILENAME = "files.zip"
 
@@ -104,9 +108,12 @@ created_zip = False
 os.makedirs(ZIP_ARCHIVE_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 
+width = 100
 
 DATA_CONFIG = read_config_json()
 
+def get_time_for_logs():
+    return datetime.now().strftime("%H:%M:%S")
 
 def get_remote_addr():
     if request.remote_addr == "127.0.0.1":
@@ -120,9 +127,10 @@ def index():
     files_dir = os.listdir(UPLOADS_DIR)
 
     if get_remote_addr():
-        return render_template("index.html", files_dir=files_dir, guests=False, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+        return render_template("index.html", files_dir=files_dir, logs=Logs, guests=False, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
     else:
-        return render_template("index.html", files_dir=files_dir, guests=True, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+        return render_template("index.html", files_dir=files_dir, logs=Logs, guests=True, version=f"version: {VERSION}", zipfile=ZIP_FILENAME, dict=DATA_CONFIG["Security"])
+
 
 
 @app.route("/upload", methods=["POST", "GET"])
@@ -134,8 +142,11 @@ def upload_file():
         if file.filename.lower().endswith(allowed) or not DATA_CONFIG["Allowed Types"]:
             path = os.path.join(UPLOADS_DIR, file.filename)
             file.save(path)
+
+            msg = f"Файл '{file.filename}' добавлен на сервер"
+            Logs.append(f"{len(Logs)} : {msg:<{width}}: {get_time_for_logs()}")
                 
-    return redirect("/")
+    return redirect(url_for("index"))
 
 
 @app.route("/get_file/<string:file>")
@@ -153,14 +164,21 @@ def delete_file(filename):
 
     if filename in security_list:
         print("[ NOT REMOVE FILE FROM SECURITY LIST IN CONFIG, THAT`S NOT DELETE FILE]")
-        return redirect("/")
+
+        msg = f"Файл '{filename}' нельзя удалить"
+        Logs.append(f"{len(Logs)} : {msg:<{width}}: {get_time_for_logs()}")
+
+        return redirect(url_for("index"))
         
     else:
         if os.path.exists(path):
             os.remove(path)
+            msg = f"Файл '{filename}' удалён с сервера "
+            Logs.append(f"{len(Logs)} : {msg:<{width}}: {get_time_for_logs()}")
+
         print("[ DELETE THIS FILE, THAT'S NOT EXISTS IN SECURITY LIST ]")
 
-    return redirect("/")
+    return redirect(url_for("index"))
 
 
 @app.route("/create-zip-archive", methods=["POST"])
@@ -220,7 +238,7 @@ def get_zip_archive():
 
         return Response(generate(), mimetype='application/octet-stream',  headers={'Content-Disposition': f'attachment; filename="{ZIP_FILENAME}"'})
     else:
-        return redirect("/")
+        return redirect(url_for("index"))
 
 @app.route("/security-file", methods=["POST"])
 def security_file():
@@ -232,6 +250,8 @@ def security_file():
                     if item in DATA_CONFIG["Security"]:
                         print(f"[ ITEM EXISTS IN LIST, THAT`S NOT APPEND IN LIST ] : {item}")
                     else:
+                        msg = f"Для файла '{item}' включена защита от удаления "
+                        Logs.append(f"{len(Logs)} : {msg:<{width}}: {get_time_for_logs()}")
                         print(f"[ ITEM APPEND IN LIST ] : {item}")
                         DATA_CONFIG["Security"].append(item)
 
@@ -240,7 +260,7 @@ def security_file():
                 else:
                     print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
 
-        return redirect(url_for("index"))
+    return redirect(url_for("index"))
 
 @app.route("/delete-security-file", methods=["POST"])
 def delete_security_file():
@@ -251,6 +271,8 @@ def delete_security_file():
                 security_file = DATA_CONFIG["Security"]
                 for item in result:
                     if item in security_file:
+                        msg = f"Для файла '{item}' отключена защита от удаления "
+                        Logs.append(f"{len(Logs)} : {msg:<{width}}: {get_time_for_logs()}")
                         security_file.remove(item)
                         print(f"[ REMOVE ITEM IN SECURITY FILE LIST : {item} ]")
                             
@@ -281,7 +303,7 @@ def save_config():
         format_new_data = not_formatted_new_data
         DATA_CONFIG = format_new_data
         write_data_to_config_json(DATA_CONFIG)
-        return redirect("/")
+        return redirect(url_for("index"))
 
 @app.route("/search-file", methods=["POST"])
 def search_file():

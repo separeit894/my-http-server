@@ -57,3 +57,15 @@
 .buttonsFromForms {
     font-size: 1.2em;
 }
+
+#Name_Logs {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.5em;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.logs {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.5em;
+}
