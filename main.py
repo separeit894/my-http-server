@@ -5,14 +5,16 @@ from flask import (
     send_file, 
     redirect, 
     url_for, 
-    abort, 
-    after_this_request,
+    abort,
     jsonify,
     Response
 )
 from datetime import datetime
 
-from zipfile import ZipFile
+from zipfile import (
+    ZipFile, 
+    is_zipfile
+)
 from core import (
     CONFIG_JSON,
     create_config_json,
@@ -56,7 +58,7 @@ parser.add_argument(
 
 app = Flask(__name__)
 
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 
 # Settings
 HOST="0.0.0.0"
@@ -102,13 +104,12 @@ else:
 
 # if create zip, return file to download
 start_create_zip = False
-created_zip = False
 
 # Make dirs if not exists
 os.makedirs(ZIP_ARCHIVE_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 
-width = 100
+width = 50
 
 DATA_CONFIG = read_config_json()
 
@@ -183,15 +184,14 @@ def delete_file(filename):
 
 @app.route("/create-zip-archive", methods=["POST"])
 def create_zip_archive():
-    global start_create_zip, created_zip
+    global start_create_zip
 
     if request.method == "POST":    
         result = request.get_json()
 
         start_create_zip = True
         print(f"[ START CREATE ZIP ] : {start_create_zip}")
-        created_zip = False
-
+        
         with ZipFile(FULL_PATH_ZIPFILE, "w") as myzip:
             print(result)
             for i in result:
@@ -201,8 +201,7 @@ def create_zip_archive():
                 else:
                     print(f"File not founded : {src_path}")
 
-        created_zip = True
-        print(f"[ CREATE ZIP FILE ] : created_zip : {created_zip}")
+        print(f"[ CREATE ZIP FILE ] : {FULL_PATH_ZIPFILE}")
 
         return send_file(FULL_PATH_ZIPFILE, as_attachment=True, download_name=ZIP_FILENAME)
     else:
@@ -216,11 +215,12 @@ def get_zip_archive():
     
     print(f"NOW : {start_create_zip}")
     if start_create_zip:
-        while not created_zip:
+        while not is_zipfile(FULL_PATH_ZIPFILE):
+            print(f"The zip file {FULL_PATH_ZIPFILE} has not been created yet")
             time.sleep(2)
-            print(f"[ VARIABLE CREATED_ZIP ] : {created_zip}")
-            if created_zip:
-                break
+            
+        start_create_zip = False
+        print(f"[ CREATE ZIP_FILE ] : {FULL_PATH_ZIPFILE}")
         
         def generate():
             try:
