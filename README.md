@@ -1,5 +1,8 @@
 # my-http-server
 
+<div><a href="README.md">RU</a>|<a href="README_en.md">EN</a>
+</div>
+
 ![PythonAndHttpSvg](assets/HttpAndPython.svg)
 
 Локальный HTTP сервер для того, чтобы загружать файлы
