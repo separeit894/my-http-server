@@ -5,7 +5,6 @@ import json
 CONFIG_JSON = "config.json"
 
 def create_config_json():
-    
     if not os.path.exists(CONFIG_JSON):
         with open(CONFIG_JSON, "w", encoding="utf-8") as file:
             dict_config = {

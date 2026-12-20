@@ -25,7 +25,6 @@ from core import (
 import os
 import sys
 import time
-import json
 import ast
 import argparse 
 
@@ -58,7 +57,7 @@ parser.add_argument(
 
 app = Flask(__name__)
 
-VERSION = "0.2.5"
+VERSION = "0.2.6"
 
 # Settings
 HOST="0.0.0.0"
@@ -122,6 +121,16 @@ def get_remote_addr():
     else:
         return False
 
+def data_comparison_in_config_file(NEW_DATA):
+    msg_success = "[ WRITE NEW DATA ]"
+    msg_fail = "[ NOT WRITE DATA, THAT`S NOT NEW DATA]"
+
+    if NEW_DATA != read_config_json():
+        write_data_to_config_json(NEW_DATA)
+        return True, msg_success
+    else:
+        return False, msg_fail
+    
 @app.route("/")
 def index():
     global files_dir
@@ -255,10 +264,11 @@ def security_file():
                         print(f"[ ITEM APPEND IN LIST ] : {item}")
                         DATA_CONFIG["Security"].append(item)
 
-                if DATA_CONFIG != read_config_json():
-                    write_data_to_config_json(DATA_CONFIG)
+                result, msg = data_comparison_in_config_file(DATA_CONFIG)
+                if result:
+                    print(msg)
                 else:
-                    print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
+                    print(msg)
 
     return redirect(url_for("index"))
 
@@ -276,10 +286,11 @@ def delete_security_file():
                         security_file.remove(item)
                         print(f"[ REMOVE ITEM IN SECURITY FILE LIST : {item} ]")
                             
-                if DATA_CONFIG != read_config_json():
-                    write_data_to_config_json(DATA_CONFIG)
+                result, msg = data_comparison_in_config_file(DATA_CONFIG)
+                if result:
+                    print(msg)
                 else:
-                    print("[ NOT WRITE DATA, THAT`S NOT NEW DATA]")
+                    print(msg)
 
         return redirect(url_for("index"))
 
