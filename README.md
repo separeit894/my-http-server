@@ -1,6 +1,6 @@
 # my-http-server
 
-<div><a href="README.md">RU</a>|<a href="README_en.md">EN</a>
+<div><span style="text-decoration: underline">RU</span>|<a href="README_en.md">EN</a>
 </div>
 
 ![PythonAndHttpSvg](assets/HttpAndPython.svg)
