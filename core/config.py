@@ -9,7 +9,8 @@ def create_config_json():
         with open(CONFIG_JSON, "w", encoding="utf-8") as file:
             dict_config = {
                 "Security": [],
-                "Allowed Types": []
+                "Allowed Types": [],
+                "Prohibited types": []
             }
             json.dump(dict_config, file, indent=4)
             print(f"[ FILE CONFIG CREATE ] : {file.name}")
@@ -21,6 +22,7 @@ def create_config_json():
         return True
 
 def read_config_json():
+    dict_config_json = None
     try:
         def read_file():
             with open(CONFIG_JSON, "r", encoding="utf-8") as file:
@@ -29,6 +31,7 @@ def read_config_json():
 
         return read_file()
     except FileNotFoundError:
+        print(f"[-] File config.json not exists... create file")
         create_config_json()
     finally:
         dict_config_json = read_file()
@@ -36,6 +39,10 @@ def read_config_json():
         
 
 def write_data_to_config_json(dict_config):
-    with open(CONFIG_JSON, "w", encoding="utf-8") as file:
-        json.dump(dict_config, file, ensure_ascii=False, indent=4)
-        return True
+    try:
+        with open(CONFIG_JSON, "w", encoding="utf-8") as file:
+            json.dump(dict_config, file, ensure_ascii=False, indent=4)
+            return True
+    except FileNotFoundError as error:
+        print(error)
+        return False

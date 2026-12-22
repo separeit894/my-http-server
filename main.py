@@ -57,7 +57,7 @@ parser.add_argument(
 
 app = Flask(__name__)
 
-VERSION = "0.2.6"
+VERSION = "0.2.7"
 
 # Settings
 HOST="0.0.0.0"
@@ -149,7 +149,13 @@ def upload_file():
         file = request.files.get("file")            
 
         allowed = tuple(DATA_CONFIG["Allowed Types"])
-        if file.filename.lower().endswith(allowed) or not DATA_CONFIG["Allowed Types"]:
+        prohibited = tuple(DATA_CONFIG["Prohibited types"])
+        filename = file.filename.lower()
+        if filename.endswith(prohibited):
+            print(f"[x] Its file types {filename} in prohibited types...")
+        elif allowed and not filename.endswith(allowed):
+            print(f"[x] Its file types {filename} not in allowed")
+        else:
             path = os.path.join(UPLOADS_DIR, file.filename)
             file.save(path)
 
